@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #0b2b46;
+  background-color: #f6fafc;
+}
+
+body {
+  margin: 0;
+  font-family: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.card {
+  @apply bg-white rounded-xl shadow-card border border-slate-100;
+}
+
+.kpi-label {
+  @apply text-sm text-slate-500;
+}
+
+.kpi-value {
+  @apply text-2xl font-semibold text-slate-900;
+}
