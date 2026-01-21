@@ -4,6 +4,8 @@ import { baseAlerts, consumptionLogs as seedLogs, drugs as seedDrugs, hospitalSt
 
 interface DashboardState {
   role: Role | null;
+  hospitalId: string | null;
+  vendorId: string | null;
   organization: string;
   hospitals: typeof seedHospitals;
   drugs: typeof seedDrugs;
@@ -11,7 +13,7 @@ interface DashboardState {
   vendors: Vendor[];
   purchaseOrders: PurchaseOrder[];
   consumptionLogs: ConsumptionLog[];
-  setRole: (role: Role | null, organization: string) => void;
+  setRole: (role: Role | null, organization: string, hospitalId?: string | null, vendorId?: string | null) => void;
   logConsumption: (hospitalId: string, drugId: string, quantity: number) => void;
   approveReorder: (orderId: string) => void;
   updateShipmentStatus: (orderId: string, status: OrderStatus) => void;
@@ -27,6 +29,8 @@ const daysUntil = (dateStr: string) => {
 
 export const useDashboardStore = create<DashboardState>((set, get) => ({
   role: null,
+  hospitalId: null,
+  vendorId: null,
   organization: 'Network Health System',
   hospitals: seedHospitals,
   drugs: seedDrugs,
@@ -34,7 +38,7 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   vendors: seedVendors,
   purchaseOrders: seedOrders,
   consumptionLogs: seedLogs,
-  setRole: (role, organization) => set({ role, organization }),
+  setRole: (role, organization, hospitalId = null, vendorId = null) => set({ role, organization, hospitalId, vendorId }),
   logConsumption: (hospitalId, drugId, quantity) => {
     set(state => {
       const stocks = state.hospitalStocks.map(stock => {

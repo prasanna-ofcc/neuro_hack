@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { useDashboardStore } from '../store/useDashboardStore';
 
 interface Bill {
   id: string;
@@ -16,6 +17,7 @@ interface Bill {
 }
 
 export const Billing: React.FC = () => {
+  const { hospitalId } = useDashboardStore();
   const [bills, setBills] = useState<Bill[]>([]);
   const [drugs, setDrugs] = useState<any[]>([]);
   const [stocks, setStocks] = useState<any[]>([]);
@@ -29,16 +31,19 @@ export const Billing: React.FC = () => {
   });
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (hospitalId) {
+      fetchData();
+    }
+  }, [hospitalId]);
 
   const fetchData = async () => {
     try {
-      const [billsRes, drugsRes, stocksRes] = await Promise.all([
-        supabase.from('hospital_bills').select().order('bill_date', { ascending: false }),
+      const [billsRes, drugsRes] = await Promise.all([
+        supabase.from('hospital_bills').select().order('bill_date', { ascending: false }).eq('hospital_id', hospitalId || ''),
         supabase.from('drugs').select(),
-        supabase.from('hospital_stocks').select().eq('hospital_id', 'h1'),
       ]);
+
+      const stocksRes = await supabase.from('hospital_stocks').select().eq('hospital_id', hospitalId || '');
 
       setDrugs(drugsRes.data || []);
       setStocks(stocksRes.data || []);
@@ -69,7 +74,7 @@ export const Billing: React.FC = () => {
 
     try {
       const { error } = await supabase.from('hospital_bills').insert({
-        hospital_id: 'h1',
+        hospital_id: hospitalId,
         patient_name: newBill.patientName,
         patient_phone: newBill.patientPhone,
         drug_id: newBill.drugId,
@@ -90,6 +95,7 @@ export const Billing: React.FC = () => {
     }
   };
 
+  if (!hospitalId) return <div className="card p-4">Please select a hospital to view billing.</div>;
   if (loading) return <div className="card p-4">Loading billing...</div>;
 
   const totalToday = bills

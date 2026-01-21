@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { useDashboardStore } from '../store/useDashboardStore';
 
 interface Drug {
   id: string;
@@ -23,6 +24,7 @@ interface Hospital {
 }
 
 export const Inventory: React.FC = () => {
+  const { hospitalId } = useDashboardStore();
   const [stocks, setStocks] = useState<(HospitalStock & { drugName?: string; hospitalName?: string })[]>([]);
   const [drugs, setDrugs] = useState<Drug[]>([]);
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
@@ -32,16 +34,19 @@ export const Inventory: React.FC = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [drugsRes, hospitalsRes, stocksRes] = await Promise.all([
+        const [drugsRes, hospitalsRes] = await Promise.all([
           supabase.from('drugs').select(),
           supabase.from('hospitals').select(),
-          supabase.from('hospital_stocks').select(),
         ]);
 
-        setDrugs(drugsRes.data as Drug[]);
-        setHospitals(hospitalsRes.data as Hospital[]);
+        const stockQuery = supabase.from('hospital_stocks').select();
+        if (hospitalId) stockQuery.eq('hospital_id', hospitalId);
+        const stocksRes = await stockQuery;
 
-        const enrichedStocks = (stocksRes.data as HospitalStock[]).map(stock => ({
+        setDrugs((drugsRes.data as Drug[]) || []);
+        setHospitals((hospitalsRes.data as Hospital[]) || []);
+
+        const enrichedStocks = ((stocksRes.data as HospitalStock[]) || []).map(stock => ({
           ...stock,
           drugName: drugsRes.data?.find((d: any) => d.id === stock.drug_id)?.name,
           hospitalName: hospitalsRes.data?.find((h: any) => h.id === stock.hospital_id)?.name,
@@ -54,8 +59,11 @@ export const Inventory: React.FC = () => {
       }
     }
 
-    fetchData();
-  }, []);
+    if (hospitalId) {
+      setLoading(true);
+      fetchData();
+    }
+  }, [hospitalId]);
 
   const handleUpdateStock = async (stockId: string, newQty: number) => {
     try {
@@ -74,6 +82,7 @@ export const Inventory: React.FC = () => {
     }
   };
 
+  if (!hospitalId) return <div className="card p-4">Please select a hospital to view inventory.</div>;
   if (loading) return <div className="card p-4">Loading inventory...</div>;
 
   return (

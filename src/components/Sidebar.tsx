@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { Role } from '../types';
-import { ChartBarIcon, ExclamationTriangleIcon, HomeIcon, TableCellsIcon, CheckCircleIcon, BanknotesIcon, ChartPieIcon } from '@heroicons/react/24/outline';
+import { ChartBarIcon, ExclamationTriangleIcon, HomeIcon, TableCellsIcon, CheckCircleIcon, BanknotesIcon, ChartPieIcon, ShieldCheckIcon, TruckIcon } from '@heroicons/react/24/outline';
 
 interface Props {
   role: Role;
@@ -8,7 +8,9 @@ interface Props {
 
 const baseLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: HomeIcon },
-  { to: '/inventory', label: 'Inventory', icon: TableCellsIcon, roles: ['hospital-admin', 'procurement-officer', 'central-authority'] },
+  { to: '/inventory', label: 'Inventory', icon: TableCellsIcon, roles: ['hospital-admin', 'central-authority'] },
+  { to: '/provenance', label: 'Drug Provenance', icon: ShieldCheckIcon },
+  { to: '/orders', label: 'Orders', icon: TruckIcon, roles: ['hospital-admin', 'vendor'] },
   { to: '/forecasting', label: 'Demand Forecasting', icon: ChartPieIcon, roles: ['vendor'] },
   { to: '/alerts', label: 'Alerts', icon: ExclamationTriangleIcon },
   { to: '/billing', label: 'Billing', icon: BanknotesIcon, roles: ['hospital-admin'] },
@@ -17,9 +19,8 @@ const baseLinks = [
 ];
 
 const roleVisibility: Partial<Record<Role, string[]>> = {
-  vendor: ['/reports', '/billing', '/inventory'],
-  'procurement-officer': ['/billing', '/forecasting'],
-  'central-authority': ['/billing', '/forecasting'],
+  vendor: ['/reports', '/billing', '/inventory', '/alerts', '/todos'],
+  'central-authority': ['/billing', '/forecasting', '/alerts', '/todos'],
   'hospital-admin': ['/forecasting'],
 };
 

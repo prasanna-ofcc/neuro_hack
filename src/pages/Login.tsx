@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { Role } from '../types';
@@ -6,21 +6,38 @@ import { supabase } from '../supabaseClient';
 
 const roles: { value: Role; label: string; org: string }[] = [
   { value: 'hospital-admin', label: 'Hospital Admin', org: 'CityCare General' },
-  { value: 'procurement-officer', label: 'Procurement Officer', org: 'Network Procurement' },
-  { value: 'vendor', label: 'Vendor', org: 'MediSupply Co.' },
-  { value: 'central-authority', label: 'Health Inspector', org: 'National Health Authority' },
+  { value: 'vendor', label: 'Vendor / Manufacturer', org: 'MediSupply Co.' },
+  { value: 'central-authority', label: 'Blockchain Inspector', org: 'Drug Verification Authority' },
 ];
 
 export const Login: React.FC = () => {
   const [step, setStep] = useState<'role' | 'credentials'>('role');
   const [selected, setSelected] = useState<Role>('hospital-admin');
+  const [hospitalId, setHospitalId] = useState('');
+  const [hospitals, setHospitals] = useState<{ id: string; name: string }[]>([]);
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { setRole } = useDashboardStore();
 
+  useEffect(() => {
+    const loadHospitals = async () => {
+      try {
+        const { data } = await supabase.from('hospitals').select('id,name');
+        if (data) setHospitals(data);
+      } catch (err) {
+        console.error('Failed to load hospitals', err);
+      }
+    };
+    loadHospitals();
+  }, []);
+
   const handleRoleSelect = () => {
+    if (selected === 'hospital-admin' && !hospitalId) {
+      setError('Please select a hospital');
+      return;
+    }
     setStep('credentials');
     setError('');
   };
@@ -45,7 +62,9 @@ export const Login: React.FC = () => {
       }
 
       const org = roles.find(r => r.value === selected)?.org ?? data.organization;
-      setRole(selected, org);
+      const resolvedHospitalId = selected === 'hospital-admin' ? hospitalId || data.hospital_id || 'h1' : null;
+      const resolvedVendorId = selected === 'vendor' ? 'v1' : null;
+      setRole(selected, org, resolvedHospitalId, resolvedVendorId);
       navigate('/dashboard');
     } catch (err) {
       setError('Login failed. Check credentials or database connection.');
@@ -82,6 +101,21 @@ export const Login: React.FC = () => {
                 </label>
               ))}
             </div>
+            {selected === 'hospital-admin' && (
+              <div className="space-y-2">
+                <label className="text-sm text-slate-700 font-medium">Select Hospital</label>
+                <select
+                  value={hospitalId}
+                  onChange={e => setHospitalId(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                >
+                  <option value="">Choose hospital</option>
+                  {hospitals.map(h => (
+                    <option key={h.id} value={h.id}>{h.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <button
               onClick={handleRoleSelect}
               className="w-full rounded-lg bg-blue-600 py-3 px-4 text-white font-semibold hover:bg-blue-700 transition active:scale-95"
@@ -101,7 +135,7 @@ export const Login: React.FC = () => {
           <div>
             <p className="text-sm font-semibold text-blue-600 mb-1">{roles.find(r => r.value === selected)?.label}</p>
             <h1 className="text-2xl font-bold text-slate-900">Enter credentials</h1>
-            <p className="text-sm text-slate-600 mt-2">Demo: username = {selected === 'hospital-admin' ? 'hospital1' : selected === 'vendor' ? 'vendor1' : selected === 'procurement-officer' ? 'procure1' : 'inspector1'}, password = pass123</p>
+            <p className="text-sm text-slate-600 mt-2">Demo: username = {selected === 'hospital-admin' ? 'hospital1' : selected === 'vendor' ? 'vendor1' : 'inspector1'}, password = pass123</p>
           </div>
           {error && <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded text-sm">{error}</div>}
           <div className="space-y-3">

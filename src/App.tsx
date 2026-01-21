@@ -8,6 +8,8 @@ import { Login } from './pages/Login';
 import { Reports } from './pages/Reports';
 import { Todos } from './pages/Todos';
 import { VendorForecasting } from './pages/VendorForecasting';
+import DrugProvenance from './pages/DrugProvenance';
+import Orders from './pages/Orders';
 import { useDashboardStore } from './store/useDashboardStore';
 
 const ProtectedRoutes: React.FC = () => {
@@ -18,6 +20,8 @@ const ProtectedRoutes: React.FC = () => {
       <Routes>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/inventory" element={<Inventory />} />
+        <Route path="/provenance" element={<DrugProvenance />} />
+        <Route path="/orders" element={<Orders />} />
         <Route path="/forecasting" element={<VendorForecasting />} />
         <Route path="/alerts" element={<Alerts />} />
         <Route path="/billing" element={<Billing />} />
